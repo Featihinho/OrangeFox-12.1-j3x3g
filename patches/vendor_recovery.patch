@@ -1,0 +1,13 @@
+diff --git a/OrangeFox_vendor.sh b/OrangeFox_vendor.sh
+index ed46fd2..42b1486 100755
+--- a/OrangeFox_vendor.sh
++++ b/OrangeFox_vendor.sh
+@@ -1899,7 +1899,7 @@ if [ "$FOX_VENDOR_CMD" = "Fox_After_Recovery_Image" ]; then
+ 
+      	# make sure that the image being tarred is the correct one
+      	$CP -pf "$RECOVERY_IMAGE" $INSTALLED_RECOVERYIMAGE_TARGET
+-     	tar -C $(dirname "$RECOVERY_IMAGE") -H ustar -c $COMPILED_IMAGE_FILE > $RECOVERY_IMAGE".tar"
++     	/bin/tar -C $(dirname "$RECOVERY_IMAGE") -H ustar -c $COMPILED_IMAGE_FILE > $RECOVERY_IMAGE".tar"
+      fi
+ 
+    # create update zip installer

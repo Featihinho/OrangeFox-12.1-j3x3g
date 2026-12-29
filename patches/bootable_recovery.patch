@@ -1,0 +1,449 @@
+diff --git a/data.cpp b/data.cpp
+index 1d995b7c6..3e5fa97d6 100755
+--- a/data.cpp
++++ b/data.cpp
+@@ -864,6 +864,7 @@ void DataManager::SetDefaultValues()
+     if (OF_FLASHLIGHT_ENABLE == "1") {
+       mConst.SetValue("of_fl_path_1", OF_FL_PATH1);
+       mConst.SetValue("of_fl_path_2", OF_FL_PATH2);
++      mConst.SetValue("of_fl_brightness", OF_FL_BRIGHTNESS);
+       mData.SetValue("of_flash_on", "0");
+     }
+   #endif
+@@ -1318,7 +1319,7 @@ void DataManager::SetDefaultValues()
+   mConst.SetValue("tw_screen_timeout_secs", "0");
+   mConst.SetValue("tw_no_screen_timeout", "1");
+ #else
+-  mPersist.SetValue("tw_screen_timeout_secs", "60");
++  mPersist.SetValue("tw_screen_timeout_secs", "120");
+   mPersist.SetValue("tw_no_screen_timeout", "0");
+ #endif
+ 
+diff --git a/gui/action.cpp b/gui/action.cpp
+index 293dd164a..8456779be 100755
+--- a/gui/action.cpp
++++ b/gui/action.cpp
+@@ -2608,6 +2608,13 @@ int GUIAction::flashlightImpl(std::string arg __unused)
+ 			} else {
+ 				max_brt_one = "1";
+ 			}
++			{
++				std::string fl_custom_brt;
++				DataManager::GetValue("of_fl_brightness", fl_custom_brt);
++				if (!fl_custom_brt.empty()) {
++					max_brt_one = fl_custom_brt;
++				}
++			}
+ 			if (TWFunc::Path_Exists(bright_one)) {
+ 				TWFunc::read_file(bright_one, fl_one_on);
+ 				// If we use flashlight first time after reboot, always enable it
+diff --git a/gui/gui.cpp b/gui/gui.cpp
+index e03fe91fb..90e07faa5 100644
+--- a/gui/gui.cpp
++++ b/gui/gui.cpp
+@@ -271,6 +271,14 @@ bool InputHandler::processInput(int timeout_ms)
+ 	}
+ #endif
+ 
++	// Wake blanked screen when physical Home button (KEY_HOMEPAGE / KEY_HOME) is pressed
++	if (blankTimer.isScreenOff() && ev.type == EV_KEY && (ev.code == KEY_HOMEPAGE || ev.code == KEY_HOME)) {
++		if (ev.value == 0) {
++			blankTimer.resetTimerAndUnblank();
++		}
++		return true;
++	}
++
+ 	switch (ev.type)
+ 	{
+ 	case EV_ABS:
+@@ -282,9 +290,9 @@ bool InputHandler::processInput(int timeout_ms)
+ 		break;
+ 
+ 	case EV_KEY:
+-		if((ev.code == KEY_MENU || ev.code == KEY_HOME || ev.code == KEY_BACK) && DataManager::GetIntValue("tw_enable_keys") != 0) {
++		if((ev.code == KEY_MENU || ev.code == 254 || ev.code == KEY_HOME || ev.code == KEY_HOMEPAGE || ev.code == KEY_BACK) && DataManager::GetIntValue("tw_enable_keys") != 0) {
+ 		    if(ev.value != 0){
+-		         if(ev.code == KEY_HOME && DataManager::GetStrValue("tw_menu_key") != "")
++		         if((ev.code == KEY_HOME || ev.code == KEY_HOMEPAGE) && DataManager::GetStrValue("tw_menu_key") != "")
+ 	                       PageManager::NotifyKey(KEY_HOMEPAGE, true);
+ 		         if(ev.code == KEY_BACK && DataManager::GetStrValue("tw_menu_key") != "")
+ 	                       PageManager::NotifyKey(KEY_BACK, true);
+@@ -293,10 +301,12 @@ bool InputHandler::processInput(int timeout_ms)
+ 	                 switch (ev.code)
+ 	                 {
+ 	                  case KEY_MENU:
++	                  case 254:
+ 	                  	  if(DataManager::GetIntValue("tw_busy") == 0)
+ 								PageManager::ChangeOverlay("console");
+ 		                  break;
+ 	                  case KEY_HOME:
++	                  case KEY_HOMEPAGE:
+ 							if(DataManager::GetStrValue("tw_menu_key") != "")
+ 								PageManager::NotifyKey(KEY_HOMEPAGE, false);
+ 							else
+@@ -408,6 +418,9 @@ void InputHandler::process_EV_ABS(input_event& ev)
+ 	if (ev.code == 0)
+ 	{
+ #ifndef TW_USE_KEY_CODE_TOUCH_SYNC
++		if (touch_status) {
++			handleDrag();
++		}
+ 		if (state == AS_IN_ACTION_AREA)
+ 		{
+ 			LOGEVENT("TOUCH_RELEASE: %d,%d\n", x, y);
+@@ -698,15 +711,14 @@ static void loopTimer(int input_timeout_ms)
+ 
+ 	do
+ 	{
+-		bool got_event = input_handler.processInput(input_timeout_ms); // get inputs but don't send drag notices
++		(void)input_handler.processInput(input_timeout_ms); // get inputs but don't send drag notices
+ 		timespec curTime;
+ 		clock_gettime(CLOCK_MONOTONIC, &curTime);
+ 
+ 		timespec diff = TWFunc::timespec_diff(lastCall, curTime);
+ 
+-		// This is really 2 or TW_FRAMERATE times per second
+-		// As long as we get events, increase the timeout so we can catch up with input
+-		long timeout = got_event ? 500000000 : (1.0 / TW_FRAMERATE * 1000000000);
++		// Keep drag responsiveness smooth at TW_FRAMERATE (30 Hz) even under continuous MT touch events
++		long timeout = (long)(1.0 / TW_FRAMERATE * 1000000000);
+ 
+ 		if (diff.tv_sec || diff.tv_nsec > timeout)
+ 		{
+diff --git a/gui/theme/portrait_hdpi/pages/settings.xml b/gui/theme/portrait_hdpi/pages/settings.xml
+index db8278496..1077144fe 100644
+--- a/gui/theme/portrait_hdpi/pages/settings.xml
++++ b/gui/theme/portrait_hdpi/pages/settings.xml
+@@ -1015,49 +1015,46 @@
+ 				<text>{@abt_device}: %fox_compatibility_fox_device%</text>
+ 			</text>
+ 			
+-			<!-- Yan's Card -->
+-			
++			<!-- Maintainer (Top Card) -->
+ 			<image>
+-				<image resource="author_yan"/>
++				<image resource="maintainer_img"/>
++				<condition var1="of_maintainer" op="!=" var2="3"/>
++				<condition var1="of_maintainer" op="!=" var2="2"/>
++				<condition var1="of_maintainer" op="!=" var2="1"/>
+ 				<placement x="%card_img_x%" y="%card_img1_y%"/>
+ 			</image>
+ 
+ 			<image>
+ 				<image resource="card"/>
++				<condition var1="of_maintainer" op="!=" var2="3"/>
++				<condition var1="of_maintainer" op="!=" var2="2"/>
++				<condition var1="of_maintainer" op="!=" var2="1"/>
+ 				<placement x="0" y="%card1_y%"/>
+ 			</image>
+ 
+ 			<text style="about_name">
++				<condition var1="of_maintainer" op="!=" var2="3"/>
++				<condition var1="of_maintainer" op="!=" var2="2"/>
++				<condition var1="of_maintainer" op="!=" var2="1"/>
+ 				<placement x="%card_txt_x%" y="%card_img1_y%"/>
+-				<text>MrYacha</text>
+-			</text>
+-			
+-			<text style="about_info">
+-				<placement x="%card_txt_x%" y="%cardtxt_1%" />
+-				<text>{@abt_front}</text>
++				<text>%of_maintainer%</text>
+ 			</text>
+ 
+ 			<text style="about_info">
+-				<placement x="%card_txt_x%" y="%cardtxt_2%" />
+-				<text>{@abt_bork}</text>
++				<condition var1="of_maintainer" op="!=" var2="3"/>
++				<condition var1="of_maintainer" op="!=" var2="2"/>
++				<condition var1="of_maintainer" op="!=" var2="1"/>
++				<placement x="%card_txt_x%" y="%cardtxt_1%"/>
++				<text>{@abt_maintainer}</text>
+ 			</text>
+-
+-			<button>
+-				<condition var1="of_maintainer" var2="1"/>
+-				<image resource="maintainer_chip_bg"/>
+-				<font resource="caption" color="#ffffff"/>
+-				<placement x="%card1_mtag_x%" y="%card1_mtag_y%"/>
+-				<text>{@abt_main_shrt}</text>
+-			</button>
+ 			<!-- Card -->
+-			
+-			<!-- fd's Card -->
+-			
++
++			<!-- Bim's Card (Slot 2) -->
+ 			<image>
+-				<image resource="author_fd"/>
++				<image resource="author_jabba"/>
+ 				<placement x="%card_img_x%" y="%card_img2_y%"/>
+ 			</image>
+-
++			
+ 			<image>
+ 				<image resource="card"/>
+ 				<placement x="0" y="%card2_y%"/>
+@@ -1065,21 +1062,21 @@
+ 
+ 			<text style="about_name">
+ 				<placement x="%card_txt_x%" y="%card_img2_y%"/>
+-				<text>fordownloads</text>
++				<text>DarthJabba9</text>
+ 			</text>
+ 
+ 			<text style="about_info">
+ 				<placement x="%card_txt_x%" y="%cardtxt_3%"/>
+-				<text>{@abt_front}</text>
++				<text>{@abt_back}</text>
+ 			</text>
+ 
+ 			<text style="about_info">
+ 				<placement x="%card_txt_x%" y="%cardtxt_4%"/>
+-				<text>{@abt_fd}</text>
++				<text>{@abt_dj}</text>
+ 			</text>
+ 
+ 			<button>
+-				<condition var1="of_maintainer" var2="2"/>
++				<condition var1="of_maintainer" var2="3"/>
+ 				<image resource="maintainer_chip_bg"/>
+ 				<font resource="caption" color="#ffffff"/>
+ 				<placement x="%card1_mtag_x%" y="%card2_mtag_y%"/>
+@@ -1087,12 +1084,13 @@
+ 			</button>
+ 			<!-- Card -->
+ 			
+-			<!-- Bim's Card -->
++			<!-- fd's Card (Slot 3) -->
++			
+ 			<image>
+-				<image resource="author_jabba"/>
++				<image resource="author_fd"/>
+ 				<placement x="%card_img_x%" y="%card_img3_y%"/>
+ 			</image>
+-			
++
+ 			<image>
+ 				<image resource="card"/>
+ 				<placement x="0" y="%card3_y%"/>
+@@ -1100,21 +1098,21 @@
+ 
+ 			<text style="about_name">
+ 				<placement x="%card_txt_x%" y="%card_img3_y%"/>
+-				<text>DarthJabba9</text>
++				<text>fordownloads</text>
+ 			</text>
+ 
+ 			<text style="about_info">
+ 				<placement x="%card_txt_x%" y="%cardtxt_5%"/>
+-				<text>{@abt_back}</text>
++				<text>{@abt_front}</text>
+ 			</text>
+ 
+ 			<text style="about_info">
+ 				<placement x="%card_txt_x%" y="%cardtxt_6%"/>
+-				<text>{@abt_dj}</text>
++				<text>{@abt_fd}</text>
+ 			</text>
+ 
+ 			<button>
+-				<condition var1="of_maintainer" var2="3"/>
++				<condition var1="of_maintainer" var2="2"/>
+ 				<image resource="maintainer_chip_bg"/>
+ 				<font resource="caption" color="#ffffff"/>
+ 				<placement x="%card1_mtag_x%" y="%card3_mtag_y%"/>
+@@ -1122,38 +1120,40 @@
+ 			</button>
+ 			<!-- Card -->
+ 			
+-			<!-- Maintainer -->
++			<!-- Yan's Card (Slot 4) -->
++			
+ 			<image>
+-				<image resource="maintainer_img"/>
+-				<condition var1="of_maintainer" op="!=" var2="3"/>
+-				<condition var1="of_maintainer" op="!=" var2="2"/>
+-				<condition var1="of_maintainer" op="!=" var2="1"/>
++				<image resource="author_yan"/>
+ 				<placement x="%card_img_x%" y="%card_img4_y%"/>
+ 			</image>
+-			
++
+ 			<image>
+ 				<image resource="card"/>
+-				<condition var1="of_maintainer" op="!=" var2="3"/>
+-				<condition var1="of_maintainer" op="!=" var2="2"/>
+-				<condition var1="of_maintainer" op="!=" var2="1"/>
+ 				<placement x="0" y="%card4_y%"/>
+ 			</image>
+ 
+ 			<text style="about_name">
+-				<condition var1="of_maintainer" op="!=" var2="3"/>
+-				<condition var1="of_maintainer" op="!=" var2="2"/>
+-				<condition var1="of_maintainer" op="!=" var2="1"/>
+ 				<placement x="%card_txt_x%" y="%card_img4_y%"/>
+-				<text>%of_maintainer%</text>
++				<text>MrYacha</text>
++			</text>
++			
++			<text style="about_info">
++				<placement x="%card_txt_x%" y="%cardtxt_7%" />
++				<text>{@abt_front}</text>
+ 			</text>
+ 
+ 			<text style="about_info">
+-				<condition var1="of_maintainer" op="!=" var2="3"/>
+-				<condition var1="of_maintainer" op="!=" var2="2"/>
+-				<condition var1="of_maintainer" op="!=" var2="1"/>
+-				<placement x="%card_txt_x%" y="%cardtxt_7%"/>
+-				<text>{@abt_maintainer}</text>
++				<placement x="%card_txt_x%" y="%cardtxt_8%" />
++				<text>{@abt_bork}</text>
+ 			</text>
++
++			<button>
++				<condition var1="of_maintainer" var2="1"/>
++				<image resource="maintainer_chip_bg"/>
++				<font resource="caption" color="#ffffff"/>
++				<placement x="%card1_mtag_x%" y="%card4_mtag_y%"/>
++				<text>{@abt_main_shrt}</text>
++			</button>
+ 			<!-- Card -->
+ 			
+ 			<!-- Credits button when maintainer is OrangeFox developer -->
+diff --git a/gui/theme/portrait_hdpi/resources/vars.xml b/gui/theme/portrait_hdpi/resources/vars.xml
+index 7dcffc29f..dba87c9fb 100644
+--- a/gui/theme/portrait_hdpi/resources/vars.xml
++++ b/gui/theme/portrait_hdpi/resources/vars.xml
+@@ -310,6 +310,7 @@
+ 		<variable name="cardtxt_8" value="1642+%cutout_w%"/>
+ 		
+ 		<variable name="card1_y" value="576+%cutout_w%"/>
++		<variable name="card1_btn_y" value="740+%cutout_w%"/>
+ 		<variable name="card2_y" value="864+%cutout_w%"/>
+ 		<variable name="card3_y" value="1152+%cutout_w%"/>
+ 		<variable name="card4_y" value="1440+%cutout_w%"/>
+diff --git a/gui/theme/portrait_hdpi/themes/navbar.xml b/gui/theme/portrait_hdpi/themes/navbar.xml
+index bd9647710..c43f5adb5 100644
+--- a/gui/theme/portrait_hdpi/themes/navbar.xml
++++ b/gui/theme/portrait_hdpi/themes/navbar.xml
+@@ -2,8 +2,8 @@
+ <recovery>
+ 	<variables>
+ 		<variable name="navbar_disable" value="1"/>
+-		<variable name="navbar_disable_add" value="96"/>
+-		<variable name="screen_h" value="%screen_original_h%+96"/>
+-		<variable name="real_gestures_enable" value="1"/>
++		<variable name="navbar_disable_add" value="144"/>
++		<variable name="screen_h" value="%screen_original_h%+144"/>
++		<variable name="real_gestures_enable" value="0"/>
+ 	</variables>
+ </recovery>
+\ No newline at end of file
+diff --git a/minuitwrp/Android.bp b/minuitwrp/Android.bp
+index bfd0942d1..063e7d77a 100644
+--- a/minuitwrp/Android.bp
++++ b/minuitwrp/Android.bp
+@@ -21,7 +21,8 @@ cc_library_shared {
+     name: "libminuitwrp",
+     defaults: ["libminuitwrp_defaults", "twrp_defaults"],
+     cflags: [
+-        "-DTWRES=\"/twres/\""
++        "-DTWRES=\"/twres/\"",
++        "-DTW_IGNORE_MAJOR_AXIS_0"
+     ],
+     include_dirs: [
+         "external/libpng",
+diff --git a/minuitwrp/events.cpp b/minuitwrp/events.cpp
+index e497df62f..af52ad497 100644
+--- a/minuitwrp/events.cpp
++++ b/minuitwrp/events.cpp
+@@ -246,7 +246,7 @@ static int vk_init(struct ev *e)
+         e->ignored = 1;
+     }
+ #else
+-    char* bl = strdup(EXPAND(TW_INPUT_BLACKLIST));
++    char* bl = strdup(TW_INPUT_BLACKLIST);
+     char* blacklist = strtok(bl, "\n");
+ 
+     while (blacklist != NULL) {
+@@ -567,12 +567,14 @@ static int vk_modify(struct ev *e, struct input_event *ev)
+             break;
+ 
+ 		case ABS_MT_PRESSURE: //3a
+-                    if (ev->value == 0)
++            if (ev->value == 0 && !use_tracking_id_negative_as_touch_release)
+             {
++#ifndef TW_IGNORE_MAJOR_AXIS_0
+                 // We're in a touch release, although some devices will still send positions as well
+                 e->mt_p.x = 0;
+                 e->mt_p.y = 0;
+                 touchReleaseOnNextSynReport = 1;
++#endif
+             }
+ #ifdef _EVENT_LOGGING
+             printf("EV: %s => EV_ABS  ABS_MT_PRESSURE  %d\n", e->deviceName, ev->value);
+@@ -621,8 +623,6 @@ static int vk_modify(struct ev *e, struct input_event *ev)
+             return 1;
+ #endif
+             if (ev->value < 0) {
+-                e->mt_p.x = 0;
+-                e->mt_p.y = 0;
+                 touchReleaseOnNextSynReport = 2;
+                 use_tracking_id_negative_as_touch_release = 1;
+ #ifdef _EVENT_LOGGING
+diff --git a/minuitwrp/graphics_fbdev.cpp b/minuitwrp/graphics_fbdev.cpp
+index 499e0eaf4..ac5060141 100644
+--- a/minuitwrp/graphics_fbdev.cpp
++++ b/minuitwrp/graphics_fbdev.cpp
+@@ -206,6 +206,10 @@ static GRSurface* fbdev_init(minui_backend* backend) {
+     vi.xres_virtual = fi.line_length / gr_framebuffer[0].pixel_bytes;
+ #endif
+     gr_framebuffer[0].data = reinterpret_cast<uint8_t*>(bits);
++#if defined(RECOVERY_RGBX)
++    printf("forcing GGL_PIXEL_FORMAT_RGBA_8888 (RECOVERY_RGBX)\n");
++    gr_framebuffer[0].format = GGL_PIXEL_FORMAT_RGBA_8888;
++#else
+     if (vi.bits_per_pixel == 16) {
+         printf("setting GGL_PIXEL_FORMAT_RGB_565\n");
+         gr_framebuffer[0].format = GGL_PIXEL_FORMAT_RGB_565;
+@@ -227,6 +231,7 @@ static GRSurface* fbdev_init(minui_backend* backend) {
+             gr_framebuffer[0].format = GGL_PIXEL_FORMAT_RGB_565;
+         }
+     }
++#endif
+ 
+     // Drawing directly to the framebuffer takes about 5 times longer.
+     // Instead, we will allocate some memory and draw to that, then
+diff --git a/mtp/ffs/MtpDevHandle.cpp b/mtp/ffs/MtpDevHandle.cpp
+index e22ba55b2..6b18e2e2c 100644
+--- a/mtp/ffs/MtpDevHandle.cpp
++++ b/mtp/ffs/MtpDevHandle.cpp
+@@ -60,6 +60,8 @@ int MtpDevHandle::sendEvent(mtp_event me) {
+ }
+ 
+ int MtpDevHandle::start(bool /* ptp */) {
++	// Close any existing fd first: legacy Linux 3.10 f_mtp enforces exclusive single open (-EBUSY)
++	mFd.reset();
+ 	mFd.reset(TEMP_FAILURE_RETRY(open(mtp_dev_path, O_RDWR)));
+ 	if (mFd == -1) return -1;
+ 	return 0;
+diff --git a/orangefox.mk b/orangefox.mk
+index 7dfccd406..5e5cef345 100644
+--- a/orangefox.mk
++++ b/orangefox.mk
+@@ -285,6 +285,12 @@ else
+     LOCAL_CFLAGS += -DOF_FL_PATH2='""'
+ endif
+ 
++ifneq ($(OF_FL_BRIGHTNESS),)
++    LOCAL_CFLAGS += -DOF_FL_BRIGHTNESS='"$(OF_FL_BRIGHTNESS)"'
++else
++    LOCAL_CFLAGS += -DOF_FL_BRIGHTNESS='""'
++endif
++
+ ifeq ($(OF_SKIP_FBE_DECRYPTION),1)
+     LOCAL_CFLAGS += -DOF_SKIP_FBE_DECRYPTION='"1"'
+ endif

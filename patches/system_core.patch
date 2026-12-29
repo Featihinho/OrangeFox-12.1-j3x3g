@@ -1,0 +1,29 @@
+diff --git a/init/reboot.cpp b/init/reboot.cpp
+index 0e59ae0..ff45021 100644
+--- a/init/reboot.cpp
++++ b/init/reboot.cpp
+@@ -1027,8 +1027,7 @@ void HandlePowerctlMessage(const std::string& command) {
+                 if (!CommandIsPresent(&boot)) {
+                     strlcpy(boot.command, "boot-recovery", sizeof(boot.command));
+                     if (std::string err; !write_bootloader_message(boot, &err)) {
+-                        LOG(ERROR) << "Failed to set bootloader message: " << err;
+-                        return;
++                        LOG(WARNING) << "Failed to set bootloader message (no /misc BCB; falling back to kernel reboot reason): " << err;
+                     }
+                 }
+             } else if (reboot_target == "sideload" || reboot_target == "sideload-auto-reboot" ||
+diff --git a/init/security.cpp b/init/security.cpp
+index 970696e..02ceb17 100644
+--- a/init/security.cpp
++++ b/init/security.cpp
+@@ -125,8 +125,8 @@ Result<void> SetMmapRndBitsAction(const BuiltinArguments&) {
+     LOG(ERROR) << "Unknown architecture";
+ #endif
+ 
+-    LOG(FATAL) << "Unable to set adequate mmap entropy value!";
+-    return Error();
++    LOG(WARNING) << "Unable to set adequate mmap entropy value (legacy kernel without mmap_rnd_bits); continuing.";
++    return {};
+ }
+ 
+ #define KPTR_RESTRICT_PATH "/proc/sys/kernel/kptr_restrict"

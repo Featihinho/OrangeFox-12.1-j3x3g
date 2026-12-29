@@ -1,0 +1,364 @@
+diff --git a/daemon/usb.cpp b/daemon/usb.cpp
+index 4366ea9..4f64372 100644
+--- a/daemon/usb.cpp
++++ b/daemon/usb.cpp
+@@ -24,6 +24,7 @@
+ #include <stdlib.h>
+ #include <string.h>
+ #include <sys/ioctl.h>
++#include <sys/syscall.h>
+ #include <sys/types.h>
+ #include <unistd.h>
+ 
+@@ -32,10 +33,12 @@
+ 
+ #include <algorithm>
+ #include <array>
++#include <condition_variable>
+ #include <future>
+ #include <memory>
+ #include <mutex>
+ #include <optional>
++#include <signal.h>
+ #include <vector>
+ 
+ #include <asyncio/AsyncIO.h>
+@@ -723,6 +726,319 @@ struct UsbFfsConnection : public Connection {
+     static constexpr int kInterruptionSignal = SIGUSR1;
+ };
+ 
++struct UsbFfsSyncConnection : public Connection {
++    UsbFfsSyncConnection(unique_fd control, unique_fd read, unique_fd write,
++                         std::promise<void> destruction_notifier)
++        : stopped_(false),
++          workers_started_(false),
++          destruction_notifier_(std::move(destruction_notifier)),
++          control_fd_(std::move(control)),
++          read_fd_(std::move(read)),
++          write_fd_(std::move(write)) {
++        LOG(INFO) << "UsbFfsSyncConnection constructed (legacy non-AIO FFS)";
++        monitor_event_fd_.reset(eventfd(0, EFD_CLOEXEC));
++        if (monitor_event_fd_ == -1) {
++            PLOG(FATAL) << "failed to create monitor eventfd";
++        }
++    }
++
++    ~UsbFfsSyncConnection() {
++        LOG(INFO) << "UsbFfsSyncConnection being destroyed";
++        Stop();
++        if (monitor_thread_.joinable()) {
++            monitor_thread_.join();
++        }
++        control_fd_.reset();
++        read_fd_.reset();
++        write_fd_.reset();
++        destruction_notifier_.set_value();
++    }
++
++    virtual bool Write(std::unique_ptr<apacket> packet) override final {
++        {
++            std::lock_guard<std::mutex> lock(write_mutex_);
++            if (stopped_) {
++                return false;
++            }
++            write_queue_.push_back(std::move(packet));
++        }
++        write_cv_.notify_one();
++        return true;
++    }
++
++    virtual void Start() override final { StartMonitor(); }
++
++    virtual void Stop() override final {
++        if (stopped_.exchange(true)) {
++            return;
++        }
++        write_cv_.notify_all();
++        uint64_t notify = 1;
++        adb_write(monitor_event_fd_.get(), &notify, sizeof(notify));
++    }
++
++    virtual bool DoTlsHandshake(RSA* key, std::string* auth_key) override final {
++        LOG(FATAL) << "Not supported yet.";
++        return false;
++    }
++
++  private:
++    static void InstallInterruptHandler() {
++        static std::once_flag once;
++        std::call_once(once, []() {
++            struct sigaction sa = {};
++            sa.sa_handler = [](int) {};
++            sigemptyset(&sa.sa_mask);
++            sa.sa_flags = 0;  // Ensure blocking read()/write() return EINTR.
++            sigaction(kInterruptionSignal, &sa, nullptr);
++        });
++    }
++
++    bool SyncReadExact(void* buf, size_t len) {
++        char* p = static_cast<char*>(buf);
++        size_t offset = 0;
++        while (offset < len) {
++            if (stopped_) {
++                return false;
++            }
++            size_t chunk = std::min(kUsbReadSize, len - offset);
++            ssize_t rc = unix_read_interruptible(read_fd_.get(), p + offset, chunk);
++            if (rc < 0) {
++                if (errno == EINTR) {
++                    if (stopped_) return false;
++                    continue;
++                }
++                if (!connection_started_ && errno == EPIPE) {
++                    continue;
++                }
++                HandleError(StringPrintf("sync read failed: %s", strerror(errno)));
++                return false;
++            }
++            if (rc == 0) {
++                HandleError("sync read hit EOF");
++                return false;
++            }
++            connection_started_ = true;
++            offset += static_cast<size_t>(rc);
++        }
++        return true;
++    }
++
++    bool SyncWriteChunked(const char* data, size_t len) {
++        size_t offset = 0;
++        while (offset < len) {
++            if (stopped_) {
++                return false;
++            }
++            size_t chunk = std::min(kUsbWriteSize, len - offset);
++            ssize_t rc = syscall(SYS_write, write_fd_.get(), data + offset, chunk);
++            if (rc < 0) {
++                if (errno == EINTR) {
++                    if (stopped_) return false;
++                    continue;
++                }
++                HandleError(StringPrintf("sync write failed: %s", strerror(errno)));
++                return false;
++            }
++            if (rc == 0) {
++                HandleError("sync write returned 0");
++                return false;
++            }
++            offset += static_cast<size_t>(rc);
++        }
++        return true;
++    }
++
++    void StartWorkers() {
++        CHECK(!workers_started_);
++        workers_started_ = true;
++
++        read_thread_ = std::thread([this]() {
++            adb_thread_setname("UsbFfsSync-rd");
++            while (!stopped_) {
++                amessage msg = {};
++                ssize_t rc = unix_read_interruptible(read_fd_.get(), &msg, sizeof(msg));
++                if (rc < 0) {
++                    if (errno == EINTR) {
++                        if (stopped_) break;
++                        continue;
++                    }
++                    if (!connection_started_ && errno == EPIPE) {
++                        continue;
++                    }
++                    HandleError(StringPrintf("sync header read failed: %s", strerror(errno)));
++                    break;
++                }
++                if (rc == 0) {
++                    continue;
++                }
++                if (static_cast<size_t>(rc) != sizeof(msg)) {
++                    HandleError("received packet of unexpected length while reading header");
++                    break;
++                }
++                connection_started_ = true;
++
++                auto packet = std::make_unique<apacket>();
++                packet->msg = msg;
++                if (msg.data_length > 0) {
++                    packet->payload = Block(msg.data_length);
++                    if (!SyncReadExact(packet->payload.data(), msg.data_length)) {
++                        break;
++                    }
++                }
++                read_callback_(this, std::move(packet));
++            }
++        });
++
++        write_thread_ = std::thread([this]() {
++            adb_thread_setname("UsbFfsSync-wr");
++            while (true) {
++                std::unique_ptr<apacket> packet;
++                {
++                    std::unique_lock<std::mutex> lock(write_mutex_);
++                    write_cv_.wait(lock, [this]() { return stopped_ || !write_queue_.empty(); });
++                    if (stopped_) {
++                        break;
++                    }
++                    packet = std::move(write_queue_.front());
++                    write_queue_.pop_front();
++                }
++                if (!SyncWriteChunked(reinterpret_cast<const char*>(&packet->msg),
++                                      sizeof(packet->msg))) {
++                    break;
++                }
++                if (!packet->payload.empty()) {
++                    if (!SyncWriteChunked(packet->payload.data(), packet->payload.size())) {
++                        break;
++                    }
++                }
++            }
++        });
++    }
++
++    void StopWorkers() {
++        if (!workers_started_) {
++            return;
++        }
++        stopped_ = true;
++        write_cv_.notify_all();
++
++        auto interrupt_thread = [](std::thread& t) {
++            if (!t.joinable()) return;
++            pthread_t h = t.native_handle();
++            for (int i = 0; i < 50; ++i) {
++                int rc = pthread_kill(h, kInterruptionSignal);
++                if (rc == ESRCH) break;
++                std::this_thread::sleep_for(50ms);
++                if (pthread_kill(h, 0) == ESRCH) break;
++            }
++            t.join();
++        };
++
++        interrupt_thread(read_thread_);
++        interrupt_thread(write_thread_);
++    }
++
++    void StartMonitor() {
++        InstallInterruptHandler();
++        monitor_thread_ = std::thread([this]() {
++            adb_thread_setname("UsbFfsSync-mon");
++            bool bound = false;
++            bool enabled = false;
++            bool running = true;
++            while (running && !stopped_) {
++                adb_pollfd pfd[2] = {
++                    { .fd = control_fd_.get(), .events = POLLIN, .revents = 0 },
++                    { .fd = monitor_event_fd_.get(), .events = POLLIN, .revents = 0 },
++                };
++                int timeout_ms = bound ? -1 : 1000;
++                int rc = TEMP_FAILURE_RETRY(adb_poll(pfd, 2, timeout_ms));
++                if (rc <= 0) {
++                    break;
++                }
++                if (pfd[1].revents) {
++                    break;
++                }
++
++                struct usb_functionfs_event event;
++                rc = TEMP_FAILURE_RETRY(adb_read(control_fd_.get(), &event, sizeof(event)));
++                if (rc != sizeof(event)) {
++                    break;
++                }
++                LOG(INFO) << "USB sync event: "
++                          << to_string(static_cast<usb_functionfs_event_type>(event.type));
++                switch (event.type) {
++                    case FUNCTIONFS_BIND:
++                        if (bound || enabled) {
++                            running = false;
++                            break;
++                        }
++                        bound = true;
++                        break;
++                    case FUNCTIONFS_ENABLE:
++                        if (!bound || enabled) {
++                            running = false;
++                            break;
++                        }
++                        enabled = true;
++                        StartWorkers();
++                        break;
++                    case FUNCTIONFS_DISABLE:
++                        enabled = false;
++                        running = false;
++                        break;
++                    case FUNCTIONFS_UNBIND:
++                        bound = false;
++                        running = false;
++                        break;
++                    case FUNCTIONFS_SETUP:
++                        if (event.u.setup.bRequestType & USB_DIR_IN) {
++                            adb_write(control_fd_.get(), "", 0);
++                        } else {
++                            std::string buf(event.u.setup.wLength + 1, '\0');
++                            adb_read(control_fd_.get(), buf.data(), buf.size());
++                        }
++                        break;
++                    default:
++                        break;
++                }
++            }
++            StopWorkers();
++            HandleError("sync monitor thread finished");
++        });
++    }
++
++    void HandleError(const std::string& error) {
++        std::call_once(error_flag_, [&]() {
++            error_callback_(this, error);
++            if (!stopped_) {
++                Stop();
++            }
++        });
++    }
++
++    std::atomic<bool> stopped_;
++    bool workers_started_;
++    bool connection_started_ = false;
++    std::promise<void> destruction_notifier_;
++    std::once_flag error_flag_;
++
++    unique_fd monitor_event_fd_;
++    unique_fd control_fd_;
++    unique_fd read_fd_;
++    unique_fd write_fd_;
++
++    std::thread monitor_thread_;
++    std::thread read_thread_;
++    std::thread write_thread_;
++
++    std::mutex write_mutex_;
++    std::condition_variable write_cv_;
++    std::deque<std::unique_ptr<apacket>> write_queue_;
++
++    static constexpr int kInterruptionSignal = SIGUSR1;
++};
++
+ static void usb_ffs_open_thread() {
+     adb_thread_setname("usb ffs open");
+ 
+@@ -759,9 +1075,15 @@ static void usb_ffs_open_thread() {
+         transport->serial = "UsbFfs";
+         std::promise<void> destruction_notifier;
+         std::future<void> future = destruction_notifier.get_future();
+-        transport->SetConnection(std::make_unique<UsbFfsConnection>(
+-                std::move(control), std::move(bulk_out), std::move(bulk_in),
+-                std::move(destruction_notifier)));
++        if (android::base::GetBoolProperty("sys.usb.ffs.aio_compat", false)) {
++            transport->SetConnection(std::make_unique<UsbFfsSyncConnection>(
++                    std::move(control), std::move(bulk_out), std::move(bulk_in),
++                    std::move(destruction_notifier)));
++        } else {
++            transport->SetConnection(std::make_unique<UsbFfsConnection>(
++                    std::move(control), std::move(bulk_out), std::move(bulk_in),
++                    std::move(destruction_notifier)));
++        }
+         register_transport(transport);
+         future.wait();
+     }
