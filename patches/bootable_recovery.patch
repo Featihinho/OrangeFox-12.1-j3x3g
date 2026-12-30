@@ -111,9 +111,18 @@ index e03fe91fb..90e07faa5 100644
  		if (diff.tv_sec || diff.tv_nsec > timeout)
  		{
 diff --git a/gui/theme/common/languages/tr_TR.xml b/gui/theme/common/languages/tr_TR.xml
-index 8a9d314b5..ad0b85377 100644
+index 8a9d314b5..59c1263b2 100644
 --- a/gui/theme/common/languages/tr_TR.xml
 +++ b/gui/theme/common/languages/tr_TR.xml
+@@ -144,7 +144,7 @@
+ 		<string name="back_btn">Geri</string>
+ 		<string name="wipe_enc_btn">Şifrelemeyi Temizle</string>
+ 		<string name="swipe_factory_reset">Fabrika ayarlarına geri dönmek için kaydır</string>
+-		<string name="backup_hdr">yedek</string>
++		<string name="backup_hdr">Yedek</string>
+ 		<string name="encryption_hdr">Şifrelemeyi Etkinleştir</string>
+ 		<string name="name">İsim</string>
+ 		<string name="enable_backup_comp_chk">Sıkıştırmayı etkinleştir</string>
 @@ -262,7 +262,7 @@
  		<string name="enable_timeout_chk">Ekran zaman aşımını etkinleştir</string>
  		<string name="screen_to_na">Ekran zaman aşımı ayarları kullanılamıyor</string>
