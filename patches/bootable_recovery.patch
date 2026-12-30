@@ -124,7 +124,7 @@ index 8a9d314b5..ad0b85377 100644
  		<string name="vibration_hdr">Titreşim</string>
  		<string name="button_vibration_hdr">Tuş Titreşimi kapalı</string>
 diff --git a/gui/theme/portrait_hdpi/pages/advanced.xml b/gui/theme/portrait_hdpi/pages/advanced.xml
-index 936a8874a..0e8167a7a 100644
+index 936a8874a..b32646b15 100644
 --- a/gui/theme/portrait_hdpi/pages/advanced.xml
 +++ b/gui/theme/portrait_hdpi/pages/advanced.xml
 @@ -59,17 +59,6 @@
@@ -186,10 +186,12 @@ index 936a8874a..0e8167a7a 100644
  		<page name="mod_reset">
  			<action>
  				<action function="queueclear"/>
-@@ -419,28 +374,11 @@
+@@ -417,30 +372,8 @@
  
- 			<text style="caption">
- 				<placement x="%gl_text_x%" y="%row1_1_y%"/>
+ 			<!-- fox_modules_confirm located in install.xml -->
+ 
+-			<text style="caption">
+-				<placement x="%gl_text_x%" y="%row1_1_y%"/>
 -				<text>Magisk</text>
 -			</text>
 -
@@ -207,16 +209,16 @@ index 936a8874a..0e8167a7a 100644
 -
 -			<text style="caption">
 -				<placement x="%gl_text_x%" y="%row3_1a_y%"/>
- 				<text>{@cust_oth}</text>
- 			</text>
- 
+-				<text>{@cust_oth}</text>
+-			</text>
+-
  			<listbox style="group_list">
 -				<placement x="0" y="%row3_2a_y%" w="%screen_w%" h="%bl_h4%"/>
-+				<placement x="0" y="%row1_2_y%" w="%screen_w%" h="%bl_h5%"/>
++				<placement x="0" y="%ab_h%" w="%screen_w%" h="%bl_h5%"/>
  				<listitem name="{@module_of_set}">
  					<condition var1="fileexists" var2="/FFiles/OF_backup_settings/OF_backup_settings.zip"/>
  					<icon res="archive"/>
-@@ -517,28 +455,6 @@
+@@ -517,28 +450,6 @@
  					<action function="set">tw_existpage=fox_modules_confirm</action>
  					<action function="page">filecheck</action>
  				</listitem>
@@ -245,7 +247,7 @@ index 936a8874a..0e8167a7a 100644
  			</listbox>
  
              <text style="caption">
-@@ -579,20 +495,6 @@
+@@ -579,20 +490,6 @@
  				<text>{@fox_modules_hdr}</text>
  			</text>
  
@@ -266,7 +268,7 @@ index 936a8874a..0e8167a7a 100644
  			<template name="gestures"/>
  
  			<action>
-@@ -902,9 +804,6 @@
+@@ -902,9 +799,6 @@
  				<listitem name="{@unmount_sys_install}">
  					<data variable="tw_unmount_system"/>
  				</listitem>
