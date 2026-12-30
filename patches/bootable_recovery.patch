@@ -110,11 +110,297 @@ index e03fe91fb..90e07faa5 100644
  
  		if (diff.tv_sec || diff.tv_nsec > timeout)
  		{
+diff --git a/gui/theme/common/languages/tr_TR.xml b/gui/theme/common/languages/tr_TR.xml
+index 8a9d314b5..ad0b85377 100644
+--- a/gui/theme/common/languages/tr_TR.xml
++++ b/gui/theme/common/languages/tr_TR.xml
+@@ -262,7 +262,7 @@
+ 		<string name="enable_timeout_chk">Ekran zaman aşımını etkinleştir</string>
+ 		<string name="screen_to_na">Ekran zaman aşımı ayarları kullanılamıyor</string>
+ 		<string name="rotation_chk">Döndürme</string>
+-		<string name="screen_bright_slider">Parlaklık: %%tw_brightness_pct%</string>
++		<string name="screen_bright_slider">Parlaklık: %tw_brightness_pct%%</string>
+ 		<string name="screen_bright_na">Parlaklık ayarları kullanılamıyor</string>
+ 		<string name="vibration_hdr">Titreşim</string>
+ 		<string name="button_vibration_hdr">Tuş Titreşimi kapalı</string>
+diff --git a/gui/theme/portrait_hdpi/pages/advanced.xml b/gui/theme/portrait_hdpi/pages/advanced.xml
+index 936a8874a..0e8167a7a 100644
+--- a/gui/theme/portrait_hdpi/pages/advanced.xml
++++ b/gui/theme/portrait_hdpi/pages/advanced.xml
+@@ -59,17 +59,6 @@
+ 				</listitem>
+ 				<listitem name="Magisk Manager">
+ 					<condition var1="fileexists" var2="%magisk_path%"/>
+-					<condition var1="no_magisk" op="!=" var2="1"/>
+-					<icon res="wand_shine"/>
+-					<action function="set">rmm_found=-1</action>
+-					<action function="set">rmm_type=magisk</action>
+-					<action function="page">modules_mount</action>
+-				</listitem>
+-				<listitem name="Magisk Manager">
+-					<condition var1="fileexists" op="!=" var2="%magisk_path%"/>
+-					<condition var1="fileexists" op="!=" var2="%ap_path%"/>
+-					<condition var1="fileexists" op="!=" var2="%ksu_path%"/>
+-					<condition var1="no_magisk" op="!=" var2="1"/>
+ 					<icon res="wand_shine"/>
+ 					<action function="set">rmm_found=-1</action>
+ 					<action function="set">rmm_type=magisk</action>
+@@ -290,40 +279,6 @@
+ 			</action>
+ 		</page>
+ 
+-		<page name="mod_magisk">
+-			<action>
+-				<action function="queueclear"/>
+-				<action function="set">fox_m_author=topjohnwu</action>
+-				<action function="set">fox_m_name={@module_install} Magisk %magisk_ver%</action>
+-				<action function="set">tw_file=%fox_magisk_zip_installer%</action>
+-				<action function="set">tw_filename=%fox_magisk_path%/%fox_magisk_zip_installer%</action>
+-				<action function="set">tw_filecheck=%tw_filename%</action>
+-				<action function="set">tw_zip_location=%fox_magisk_path%</action>
+-				<action function="set">fox_install_built_in_zip=1</action>
+-				<action function="queuezip"/>
+-				<action function="set">tw_notexistpage=fox_modules_confirm</action>
+-				<action function="set">tw_existpage=fox_modules_confirm</action>
+-				<action function="page">filecheck</action>
+-			</action>
+-		</page>
+-
+-		<page name="mod_unmagisk">
+-			<action>
+-				<action function="queueclear"/>
+-				<action function="set">fox_m_author=topjohnwu</action>
+-				<action function="set">fox_m_name={@module_uninstall} Magisk</action>
+-				<action function="set">tw_file=%fox_magisk_uninstaller%</action>
+-				<action function="set">tw_filename=%fox_magisk_path%/%fox_magisk_uninstaller%</action>
+-				<action function="set">tw_filecheck=%tw_filename%</action>
+-				<action function="set">tw_zip_location=%fox_magisk_path%</action>
+-				<action function="set">fox_install_built_in_zip=1</action>
+-				<action function="queuezip"/>
+-				<action function="set">tw_notexistpage=fox_modules_confirm</action>
+-				<action function="set">tw_existpage=fox_modules_confirm</action>
+-				<action function="page">filecheck</action>
+-			</action>
+-		</page>
+-
+ 		<page name="mod_reset">
+ 			<action>
+ 				<action function="queueclear"/>
+@@ -419,28 +374,11 @@
+ 
+ 			<text style="caption">
+ 				<placement x="%gl_text_x%" y="%row1_1_y%"/>
+-				<text>Magisk</text>
+-			</text>
+-
+-			<listbox style="group_list">
+-				<placement x="0" y="%row1_2_y%" w="%screen_w%" h="%bl_h2%"/>
+-				<listitem name="{@module_install} Magisk %magisk_ver%">
+-					<icon res="archive"/>
+-					<action function="page">mod_magisk</action>
+-				</listitem>
+-				<listitem name="{@module_uninstall} Magisk">
+-					<icon res="archive"/>
+-					<action function="page">mod_unmagisk</action>
+-				</listitem>
+-			</listbox>
+-
+-			<text style="caption">
+-				<placement x="%gl_text_x%" y="%row3_1a_y%"/>
+ 				<text>{@cust_oth}</text>
+ 			</text>
+ 
+ 			<listbox style="group_list">
+-				<placement x="0" y="%row3_2a_y%" w="%screen_w%" h="%bl_h4%"/>
++				<placement x="0" y="%row1_2_y%" w="%screen_w%" h="%bl_h5%"/>
+ 				<listitem name="{@module_of_set}">
+ 					<condition var1="fileexists" var2="/FFiles/OF_backup_settings/OF_backup_settings.zip"/>
+ 					<icon res="archive"/>
+@@ -517,28 +455,6 @@
+ 					<action function="set">tw_existpage=fox_modules_confirm</action>
+ 					<action function="page">filecheck</action>
+ 				</listitem>
+-				<listitem name="AromaFM">
+-					<condition var1="aroma_help" op="!=" var2="1"/>
+-					<condition var1="fileexists" var2="%aroma_fm_zip%"/>
+-					<icon res="files"/>
+-					<action function="set">aroma_help=1</action>
+-				</listitem>
+-				<listitem name="{@aroma_help}">
+-					<condition var1="aroma_help" var2="1"/>
+-					<icon res="files"/>
+-					<action function="queueclear"/>
+-					<action function="set">tw_signed_zip_verify_tmp=%tw_signed_zip_verify%</action>
+-					<action function="set">tw_signed_zip_verify=0</action>
+-					<action function="set">fox_inject_after_zip_tmp=%fox_inject_after_zip%</action>
+-					<action function="set">fox_inject_after_zip=0</action>
+-					<action function="set">tw_screen_timeout_temp=%tw_screen_timeout_secs%</action>
+-					<action function="set">tw_screen_timeout_secs=0</action>
+-					<action function="set">tw_filename=%aroma_fm_zip%</action>
+-					<action function="set">qcount_temp=1</action>
+-					<action function="set">fox_install_built_in_zip=1</action>
+-					<action function="queuezip"/>
+-					<action function="flash">aroma_busy</action>
+-				</listitem>
+ 			</listbox>
+ 
+             <text style="caption">
+@@ -579,20 +495,6 @@
+ 				<text>{@fox_modules_hdr}</text>
+ 			</text>
+ 
+-			<button style="actionbar">
+-				<condition var1="of_hide_data_hint" op="!=" var2="1"/>
+-				<condition var1="fileexists" op="!=" var2="%fox_home_files%"/>
+-				<placement x="%ab_btn1_x%" y="%ab_y%" placement="4"/>
+-				<action function="overlay">dialog_lost_info</action>
+-			</button>
+-
+-			<image>
+-				<condition var1="of_hide_data_hint" op="!=" var2="1"/>
+-				<condition var1="fileexists" op="!=" var2="%fox_home_files%"/>
+-				<placement x="%ab_btn1_x%" y="%ab_y%" placement="4"/>
+-				<image resource="actionbar_help"/>
+-			</image>
+-
+ 			<template name="gestures"/>
+ 
+ 			<action>
+@@ -902,9 +804,6 @@
+ 				<listitem name="{@unmount_sys_install}">
+ 					<data variable="tw_unmount_system"/>
+ 				</listitem>
+-				<listitem name="{@unmount_vendor_install}">
+-					<data variable="tw_unmount_vendor"/>
+-				</listitem>
+ 				<listitem name="{@auto_reflashtwrp_chk}">
+ 					<condition var1="fox_branch" op="&gt;=" var2="11"/>
+ 					<condition var1="fox_vab_device" var2="1"/>
+diff --git a/gui/theme/portrait_hdpi/pages/customization.xml b/gui/theme/portrait_hdpi/pages/customization.xml
+index 3d5cc9b39..22dd91439 100644
+--- a/gui/theme/portrait_hdpi/pages/customization.xml
++++ b/gui/theme/portrait_hdpi/pages/customization.xml
+@@ -162,23 +162,6 @@
+ 					<icon res="gesture"/>
+ 					<action function="page">ext_custom_gest</action>
+ 				</listitem>
+-				<listitem name="{@navbar_title}">
+-					<condition var1="allow_disable_nav" var2="1"/>
+-					<condition var1="real_gestures_enable" op="!=" var2="1"/>
+-					<icon res="category"/>
+-					<action function="page">ext_custom_nav</action>
+-				</listitem>
+-				<listitem name="{@navbar_title}">
+-					<condition var1="real_gestures_enable" op="!=" var2="1"/>
+-					<condition var1="allow_disable_nav" op="!=" var2="1"/>
+-					<icon res="category"/>
+-					<action function="page">ext_custom_nav_no_switch</action>
+-				</listitem>
+-				<listitem name="{@navbar_title}">
+-					<condition var1="real_gestures_enable" var2="1"/>
+-					<icon res="category"/>
+-					<action function="page">ext_custom_nav_error</action>
+-				</listitem>
+ 				<listitem name="{@settings_ui_status}">
+ 					<icon res="statusbar"/>
+ 					<action function="page">ext_custom_status</action>
+diff --git a/gui/theme/portrait_hdpi/pages/install.xml b/gui/theme/portrait_hdpi/pages/install.xml
+index 8787a8e04..02872c587 100644
+--- a/gui/theme/portrait_hdpi/pages/install.xml
++++ b/gui/theme/portrait_hdpi/pages/install.xml
+@@ -64,10 +64,6 @@
+ 				<listitem name="{@unmount_sys_install}">
+ 					<data variable="tw_unmount_system"/>
+ 				</listitem>
+-				<listitem name="{@unmount_vendor_install}">
+-					<condition var1="fox_branch" op="&gt;=" var2="10"/>
+-					<data variable="tw_unmount_vendor"/>
+-				</listitem>
+ 				<listitem name="{@auto_disable_avb2=Disable vbmeta AVB2.0}">
+ 					<condition var1="fox_auto_disable_vbmeta_avb2" var2="1"/>
+ 					<data variable="tw_auto_disable_avb2"/>
+@@ -78,32 +74,6 @@
+ 				</listitem>
+ 			</listbox>
+ 
+-			<button style="btn_raised">
+-				<condition var1="fileexists" var2="%fox_magisk_path%/%fox_magisk_zip_installer%"/>
+-				<condition var1="of_magisk_in_queue" var2="0"/>
+-				<condition var1="tw_zip_queue_count" var2="1"/>
+-				<placement x="%btn_raised_left_x%" y="%row_btn2_y%"/>
+-				<text>{@install_queue_magisk_btn}</text>
+-				<action function="set">tw_file=%fox_magisk_zip_installer%</action>
+-				<action function="set">tw_filename=%fox_magisk_path%/%fox_magisk_zip_installer%</action>
+-				<action function="set">tw_zip_location=%fox_magisk_path%</action>
+-				<action function="queuezip"/>
+-				<action function="page">flash_confirm</action>
+-			</button>
+-			
+-			<button style="btn_raised">
+-				<condition var1="fileexists" var2="%fox_magisk_path%/%fox_magisk_zip_installer%"/>
+-				<condition var1="of_magisk_in_queue" var2="0"/>
+-				<condition var1="tw_zip_queue_count" op="&gt;=" var2="2"/>
+-				<placement x="%btn_raised_left_x%" y="%row_btn3_y%"/>
+-				<text>{@install_queue_magisk_btn}</text>
+-				<action function="set">tw_file=%fox_magisk_zip_installer%</action>
+-				<action function="set">tw_filename=%fox_magisk_path%/%fox_magisk_zip_installer%</action>
+-				<action function="set">tw_zip_location=%fox_magisk_path%</action>
+-				<action function="queuezip"/>
+-				<action function="page">flash_confirm</action>
+-			</button>
+-
+ 			<button style="btn_raised">
+ 				<placement x="%btn_raised_left_x%" y="%row_btn2_y%"/>
+ 				<text>{@raised_viewqueue_btn}</text>
+@@ -235,10 +205,6 @@
+ 				<listitem name="{@unmount_sys_install}">
+ 					<data variable="tw_unmount_system"/>
+ 				</listitem>
+-				<listitem name="{@unmount_vendor_install}">
+-					<condition var1="fox_branch" op="&gt;=" var2="10"/>
+-					<data variable="tw_unmount_vendor"/>
+-				</listitem>
+ 				<listitem name="{@auto_disable_avb2=Disable vbmeta AVB2.0}">
+ 					<condition var1="fox_auto_disable_vbmeta_avb2" var2="1"/>
+ 					<data variable="tw_auto_disable_avb2"/>
 diff --git a/gui/theme/portrait_hdpi/pages/settings.xml b/gui/theme/portrait_hdpi/pages/settings.xml
-index db8278496..1077144fe 100644
+index db8278496..8c89747c8 100644
 --- a/gui/theme/portrait_hdpi/pages/settings.xml
 +++ b/gui/theme/portrait_hdpi/pages/settings.xml
-@@ -1015,49 +1015,46 @@
+@@ -183,11 +183,6 @@
+ 					<condition var1="general_back" var2="mount"/>
+ 					<data variable="tw_unmount_system"/>
+ 				</listitem>
+-				<listitem name="{@unmount_vendor_install}">
+-					<condition var1="general_back" var2="mount"/>
+-					<condition var1="fox_branch" op="&gt;=" var2="10"/>
+-					<data variable="tw_unmount_vendor"/>
+-				</listitem>
+ 				<listitem name="{@use_rmrf_chk}">
+ 					<condition var1="general_back" var2="wipe"/>
+ 					<data variable="tw_rm_rf"/>
+@@ -271,9 +266,6 @@
+ 				<listitem name="{@restoredialog_readonly}">
+ 					<data variable="tw_never_show_system_ro_page"/>
+ 				</listitem>
+-				<listitem name="{@fox_boot_fastcharge}">
+-					<data variable="fox_boot_fastcharge_check"/>
+-				</listitem>
+ 				<listitem name="{@files_auto_open}">
+ 					<data variable="fm_auto_open"/>
+ 				</listitem>
+@@ -288,10 +280,6 @@
+ 				<listitem name="{@unmount_sys_install}">
+ 					<data variable="tw_unmount_system"/>
+ 				</listitem>
+-				<listitem name="{@unmount_vendor_install}">
+-					<condition var1="fox_branch" op="&gt;=" var2="10"/>
+-					<data variable="tw_unmount_vendor"/>
+-				</listitem>
+ 				<listitem name="{@auto_reflashtwrp_chk}">
+ 					<condition var1="fox_branch" op="&gt;=" var2="11"/>
+ 					<condition var1="fox_vab_device" var2="1"/>
+@@ -1015,49 +1003,46 @@
  				<text>{@abt_device}: %fox_compatibility_fox_device%</text>
  			</text>
  			
@@ -185,7 +471,7 @@ index db8278496..1077144fe 100644
  			<image>
  				<image resource="card"/>
  				<placement x="0" y="%card2_y%"/>
-@@ -1065,21 +1062,21 @@
+@@ -1065,21 +1050,21 @@
  
  			<text style="about_name">
  				<placement x="%card_txt_x%" y="%card_img2_y%"/>
@@ -211,7 +497,7 @@ index db8278496..1077144fe 100644
  				<image resource="maintainer_chip_bg"/>
  				<font resource="caption" color="#ffffff"/>
  				<placement x="%card1_mtag_x%" y="%card2_mtag_y%"/>
-@@ -1087,12 +1084,13 @@
+@@ -1087,12 +1072,13 @@
  			</button>
  			<!-- Card -->
  			
@@ -228,7 +514,7 @@ index db8278496..1077144fe 100644
  			<image>
  				<image resource="card"/>
  				<placement x="0" y="%card3_y%"/>
-@@ -1100,21 +1098,21 @@
+@@ -1100,21 +1086,21 @@
  
  			<text style="about_name">
  				<placement x="%card_txt_x%" y="%card_img3_y%"/>
@@ -254,7 +540,7 @@ index db8278496..1077144fe 100644
  				<image resource="maintainer_chip_bg"/>
  				<font resource="caption" color="#ffffff"/>
  				<placement x="%card1_mtag_x%" y="%card3_mtag_y%"/>
-@@ -1122,38 +1120,40 @@
+@@ -1122,38 +1108,40 @@
  			</button>
  			<!-- Card -->
  			
