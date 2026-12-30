@@ -1,14 +1,24 @@
 <div align="center">
   <p align="center">
-  <img src="https://orangefox.download/favicon.svg" alt="OrangeFox" width="192" />
+    <img src="https://orangefox.download/favicon.svg" alt="OrangeFox" width="192" />
   </p>
   <h1>OrangeFox Recovery 12.1</h1>
   <p><strong>Samsung Galaxy J3 (2016) — SM-J320H (<code>j3x3g</code>)</strong></p>
 
-<p>
-  <img src="https://img.shields.io/badge/Kernel-Linux_3.10.65-FF6F00?style=for-the-badge&logo=linux&logoColor=white" alt="Linux 3.10.65" />
-</p>
+  <p>
+    <img src="https://img.shields.io/badge/Kernel-Linux_3.10.65-FF6F00?style=for-the-badge&logo=linux&logoColor=white" alt="Linux 3.10.65" />
+    <a href="https://github.com/ReQoRB/OrangeFox-12.1-j3x3g/releases/latest">
+      <img src="https://img.shields.io/badge/Download-GitHub_Releases-43A047?style=for-the-badge&logo=github&logoColor=white" alt="Releases" />
+    </a>
+  </p>
 </div>
+
+---
+
+### Installation
+
+- **From TWRP / OrangeFox (Recommended):** Flash `OrangeFox-R12.0-Unofficial-j3x3g.zip` — the device will reboot into OrangeFox automatically.
+- **Via Odin (Windows):** Flash `OrangeFox-R12.0-Unofficial-j3x3g.img.tar` in the `AP` slot with `Auto Reboot` unchecked, boot directly into recovery (`Vol Down + Power`, then `Vol Up + Home + Power`), and flash `OrangeFox-R12.0-Unofficial-j3x3g.zip` once inside OrangeFox to enable Fox Addons (`Magisk` & `AromaFM`).
 
 ---
 
