@@ -7,8 +7,6 @@
 
   <p>
     <img src="https://img.shields.io/badge/Kernel-Linux_3.10.65-FF6F00?style=for-the-badge&logo=linux&logoColor=white" alt="Linux 3.10.65" />
-    <a href="https://github.com/ReQoRB/OrangeFox-12.1-j3x3g/releases/latest">
-      <img src="https://img.shields.io/badge/Download-GitHub_Releases-43A047?style=for-the-badge&logo=github&logoColor=white" alt="Releases" />
     </a>
   </p>
 </div>
