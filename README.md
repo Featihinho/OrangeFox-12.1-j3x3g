@@ -1,9 +1,6 @@
-<div align="center"><img src="./.github/m3/hero-v3.svg" width="100%" align="top" alt="OrangeFox R12.0" /><img src="./.github/m3/sec-sources-v3.svg" width="100%" align="top" alt="Source Repositories" /><a href="https://github.com/Featihinho/android_device_samsung_j3x3g/tree/fox_12.1"><img src="./.github/m3/row-device-v3.svg" width="100%" align="top" alt="Device Tree" /></a><a href="https://github.com/Featihinho/android_kernel_samsung_j3x3g/tree/fox_12.1"><img src="./.github/m3/row-kernel-v3.svg" width="100%" align="top" alt="Kernel Source" /></a><a href="./patches/"><img src="./.github/m3/row-patches-v3.svg" width="100%" align="top" alt="Source Patches" /></a><a href="./apply-patches.sh"><img src="./.github/m3/row-script-v3.svg" width="100%" align="top" alt="Patch Script" /></a></div>
+<div align="center"><img src="./.github/m3/hero-v4.svg" width="580" align="top" alt="OrangeFox R12.0" /><br /><img src="./.github/m3/sec-sources-v4.svg" width="580" align="top" alt="Source Repositories" /><br /><a href="https://github.com/Featihinho/android_device_samsung_j3x3g/tree/fox_12.1"><img src="./.github/m3/row-device-v4.svg" width="580" align="top" alt="Device Tree" /></a><br /><a href="https://github.com/Featihinho/android_kernel_samsung_j3x3g/tree/fox_12.1"><img src="./.github/m3/row-kernel-v4.svg" width="580" align="top" alt="Kernel Source" /></a><br /><a href="./patches/"><img src="./.github/m3/row-patches-v4.svg" width="580" align="top" alt="Source Patches" /></a><br /><a href="./apply-patches.sh"><img src="./.github/m3/row-script-v4.svg" width="580" align="top" alt="Patch Script" /></a></div>
 
-<br />
-
-### Build Instructions
-
+<div align="center"><img src="./.github/m3/sec-build-v4.svg" width="580" align="top" alt="Build Instructions" /></div>
 #### 1. Initialize & Sync OrangeFox 12.1
 ```bash
 mkdir -p ~/fox_12.1 && cd ~/fox_12.1
