@@ -11,11 +11,8 @@
   <rect x="136" y="112" width="80" height="26" rx="13" fill="#3A2D1E" />
   <text x="176" y="129" fill="#FFB77C" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="11.5" font-weight="500" text-anchor="middle">Recovery</text>
 
-  <rect x="222" y="112" width="102" height="26" rx="13" fill="#2B2930" />
-  <text x="273" y="129" fill="#CAC4D0" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="11.5" font-weight="500" text-anchor="middle">Linux 3.10.65</text>
-
-  <rect x="330" y="112" width="62" height="26" rx="13" fill="#2B2930" />
-  <text x="361" y="129" fill="#CAC4D0" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="11.5" font-weight="500" text-anchor="middle">j3x3g</text>
+  <rect x="222" y="112" width="62" height="26" rx="13" fill="#2B2930" />
+  <text x="253" y="129" fill="#CAC4D0" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="11.5" font-weight="500" text-anchor="middle">j3x3g</text>
 
   <circle cx="768" cy="116" r="11" fill="#332219" />
   <circle cx="746" cy="94" r="5.5" fill="#FFD09B" opacity="0.85" />
