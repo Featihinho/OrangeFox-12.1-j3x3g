@@ -5,10 +5,10 @@
   <text x="36" y="58" fill="#ECE6F0" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="34" font-weight="700" letter-spacing="-0.5">OrangeFox R12.0</text>
   <text x="36" y="84" fill="#A9A1B4" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="15" font-weight="400">Samsung Galaxy J3 (2016)</text>
 
-  <rect x="36" y="102" width="95" height="26" rx="13" fill="#442918" />
-  <text x="83.5" y="119" fill="#FF8C3B" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="12" font-weight="500" text-anchor="middle">2026-12-30</text>
-  <rect x="137" y="102" width="77" height="26" rx="13" fill="#3F3017" />
-  <text x="175.5" y="119" fill="#FFD078" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="12" font-weight="500" text-anchor="middle">Recovery</text>
+  <rect x="36" y="102" width="95" height="26" rx="13" fill="#1D2F45" />
+  <text x="83.5" y="119" fill="#8AC4FF" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="12" font-weight="500" text-anchor="middle">2026-12-30</text>
+  <rect x="137" y="102" width="77" height="26" rx="13" fill="#19343A" />
+  <text x="175.5" y="119" fill="#6CD9E8" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="12" font-weight="500" text-anchor="middle">Recovery</text>
   <rect x="220" y="102" width="87" height="26" rx="13" fill="#3F263C" />
   <text x="263.5" y="119" fill="#F2B8E0" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="12" font-weight="500" text-anchor="middle">SM-J320H</text>
 
