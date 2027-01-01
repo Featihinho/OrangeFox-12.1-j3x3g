@@ -8,11 +8,11 @@
   <rect x="32" y="108" width="98" height="26" rx="13" fill="#442918" />
   <text x="81" y="125" fill="#FF8C3B" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="12.5" font-weight="500" text-anchor="middle">2026-12-30</text>
 
-  <rect x="136" y="108" width="79" height="26" rx="13" fill="#3A2D1E" />
-  <text x="175.5" y="125" fill="#FFB77C" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="12.5" font-weight="500" text-anchor="middle">Recovery</text>
+  <rect x="136" y="108" width="79" height="26" rx="13" fill="#3F3017" />
+  <text x="175.5" y="125" fill="#FFD078" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="12.5" font-weight="500" text-anchor="middle">Recovery</text>
 
-  <rect x="221" y="108" width="90" height="26" rx="13" fill="#2B2930" />
-  <text x="266" y="125" fill="#CAC4D0" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="12.5" font-weight="500" text-anchor="middle">SM-J320H</text>
+  <rect x="221" y="108" width="90" height="26" rx="13" fill="#422328" />
+  <text x="266" y="125" fill="#FF9B9B" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="12.5" font-weight="500" text-anchor="middle">SM-J320H</text>
 
   <circle cx="632" cy="113" r="10.5" fill="#332219" />
   <circle cx="612" cy="91" r="5.5" fill="#FFD09B" opacity="0.85" />

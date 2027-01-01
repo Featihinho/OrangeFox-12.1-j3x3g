@@ -8,11 +8,11 @@
   <rect x="32" y="108" width="77" height="26" rx="13" fill="#442918" />
   <text x="70.5" y="125" fill="#FF8C3B" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="12" font-weight="500" text-anchor="middle">Recovery</text>
 
-  <rect x="115" y="108" width="102" height="26" rx="13" fill="#2B2930" />
-  <text x="166" y="125" fill="#CAC4D0" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="12" font-weight="500" text-anchor="middle">Linux 3.10.65</text>
+  <rect x="115" y="108" width="102" height="26" rx="13" fill="#3F3017" />
+  <text x="166" y="125" fill="#FFD078" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="12" font-weight="500" text-anchor="middle">Linux 3.10.65</text>
 
-  <rect x="223" y="108" width="87" height="26" rx="13" fill="#2B2930" />
-  <text x="266.5" y="125" fill="#CAC4D0" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="12" font-weight="500" text-anchor="middle">SM-J320H</text>
+  <rect x="223" y="108" width="87" height="26" rx="13" fill="#422328" />
+  <text x="266.5" y="125" fill="#FF9B9B" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="12" font-weight="500" text-anchor="middle">SM-J320H</text>
 
   <circle cx="552" cy="113" r="10.5" fill="#332219" />
   <circle cx="532" cy="91" r="5.5" fill="#FFD09B" opacity="0.85" />
