@@ -11,6 +11,6 @@
       <line x1="45" y1="30" x2="48" y2="30" /><line x1="45" y1="36" x2="48" y2="36" />
     </g></g>
   <text x="72" y="29.5" fill="#ECE6F0" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="15.5" font-weight="500">Kernel Source</text>
-  <text x="72" y="48" fill="#9A93A5" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="12.5" font-weight="400">Linux 3.10.65 kernel source for SPRD SC8830</text>
+  <text x="72" y="48" fill="#9A93A5" font-family="'GoogleSansM3', 'Google Sans', 'Product Sans', sans-serif" font-size="12.5" font-weight="400">Linux 3.10.65 kernel source</text>
   <path d="M644 37 L652 29 M646 29 H652 V35" stroke="#9A93A5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
 </svg>
